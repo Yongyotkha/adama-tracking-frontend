@@ -82,16 +82,19 @@ export default function MaterialExpense() {
     });
   };
 
-  const handleApprove = (code) => {
+  const handleApprove = (code, statusCode) => {
     confirm({
-      title: "Do you want to approve this material expense?",
+      title: "Approve this material expense and move to the next step?",
+      content: "RSM approve > HOS approve > Warehouse processing > Completed",
       icon: <ExclamationCircleFilled />,
       onOk: async () => {
         try {
           setLoading(true);
           const payload = {
             platform: "web",
-            code: code
+            code,
+            action: "approve",
+            status_code: statusCode || "",
           };
           const res = await useServiceAPI.post(paths.pathExpenseMaterialStatus, payload);
           if (res.status === 200) {
@@ -172,7 +175,7 @@ export default function MaterialExpense() {
                 label: (
                   <ItemDropDown
                     mode="approve"
-                    onClick={() => handleApprove(record.code)}
+                    onClick={() => handleApprove(record.code, record.status_code)}
                   />
                 ),
               };
@@ -313,6 +316,7 @@ export default function MaterialExpense() {
           index: index + 1,
           code: item.code,
           action: item.action || [],
+          status_code: item.status_code || item.status || "",
           crop: (
             <BadgeStatus
               text={item.crop}

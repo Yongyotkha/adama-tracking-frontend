@@ -68,7 +68,8 @@ export default function ActionMaterialExpense() {
       setLoading(true);
       const payload = {
         platform: "web",
-        code: formCustom.getFieldValue("expense_material_code") || code
+        code: formCustom.getFieldValue("expense_material_code") || code,
+        action: "approve",
       };
       const res = await useServiceAPI.post(paths.pathExpenseMaterialStatus, payload);
       if (res.status === 200) {
