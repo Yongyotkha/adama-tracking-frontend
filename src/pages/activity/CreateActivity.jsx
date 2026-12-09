@@ -619,9 +619,25 @@ export default function CreateActivity() {
           0
         );
 
+        let expenseAdvance = toNumber(d.expense_advance, 0);
+        if (pageCode === "expense_clearing" && d?.advance_reference_no) {
+          try {
+            const advanceResponse = await useServiceAPI.get(paths.pathActivityExpenseDetail, {
+              document_number: d.advance_reference_no,
+              page_code: "expense_advance",
+            });
+            if (advanceResponse.status == 200) {
+              const linked = Number(advanceResponse.data?.expense_advance);
+              if (Number.isFinite(linked)) expenseAdvance = linked;
+            }
+          } catch (error) {
+            console.error("Error fetching linked advance:", error.message);
+          }
+        }
+
         const normalized = {
           ...d,
-          expense_advance: toNumber(d.expense_advance, 0),
+          expense_advance: expenseAdvance,
           expense_actual:
             pageCode === "expense_clearing" ? loadedFreeKeyTotal : toNumber(d.expense_actual, 0),
           expense_participant_estimate: toNumber(d.expense_participant_estimate, 0),
