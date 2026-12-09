@@ -88,26 +88,42 @@ const AdvanceExpensePDF = () => {
   const [dataItems, setDataItems] = useState([]);
   const [dataHeader, setDataHeader] = useState([]);
   const [dataClearing, setDataClearing] = useState([]);
+  const [linkedAdvanceExpense, setLinkedAdvanceExpense] = useState(null);
 
   const [dataCrop, setDataCrop] = useState([]);
 
   useEffect(() => {
     const loadDataAdvance = async () => {
       setLoading(true);
+      setLinkedAdvanceExpense(null);
       try {
         const response = await useServiceAPI.get(paths.pathActivityExpenseDetail, {
           document_number: getDocumentNumber,
           page_code: getPageCode,
         });
         if (response.status == 200) {
-          // console.log(response.data);
-          setDataItems(response.data.expense_product_data_list); // เซ็ตค่าให้กับ state
+          let advanceFromReference = null;
+          const advanceReferenceNo = response.data?.advance_reference_no;
+          if (getPageCode === "expense_clearing" && advanceReferenceNo) {
+            try {
+              const advanceResponse = await useServiceAPI.get(paths.pathActivityExpenseDetail, {
+                document_number: advanceReferenceNo,
+                page_code: "expense_advance",
+              });
+              if (advanceResponse.status == 200) {
+                const linked = Number(advanceResponse.data?.expense_advance);
+                if (Number.isFinite(linked)) advanceFromReference = linked;
+              }
+            } catch (error) {
+              console.error("Error fetching linked advance:", error.message);
+            }
+          }
+
+          setDataItems(response.data.expense_product_data_list);
           setDataHeader(response.data);
-
-          // console.log(dataHeader.approve_by.user_name_en)
           setDataClearing(response.data);
-
-          setDataCrop(response.data.crop_id_list)
+          setDataCrop(response.data.crop_id_list);
+          setLinkedAdvanceExpense(advanceFromReference);
         }
       } catch (error) {
         console.error("Error fetching traveling data:", error.message);
@@ -235,7 +251,11 @@ const AdvanceExpensePDF = () => {
       ? freeKeyTotal
       : Number(dataHeader?.expense_actual || 0);
 
-  const effectiveAdvanceExpense = Number(dataHeader?.expense_advance || 0);
+  const clearingAdvanceExpense = Number(dataHeader?.expense_advance || 0);
+  const effectiveAdvanceExpense =
+    getPageCode === "expense_clearing" && linkedAdvanceExpense != null
+      ? linkedAdvanceExpense
+      : clearingAdvanceExpense;
   const returnBalance = effectiveAdvanceExpense - effectiveActualExpense;
 
   return (
@@ -290,11 +310,11 @@ const AdvanceExpensePDF = () => {
               </View>
             </View>
             <View style={styles.sectionColumnTop}>
-              <Text style={{ fontWeight: "bold" }}>Advance Exp : {formatNumber2(dataHeader.expense_advance)} THB</Text>
+              <Text style={{ fontWeight: "bold" }}>Advance Exp : {formatNumber2(effectiveAdvanceExpense)} THB</Text>
               <View style={{ flexDirection: "row", justifyContent: "space-between", width: "100%", margin: 'auto' }}>
                 <Text style={{ textAlign: "center" }}>Exp :</Text>
                 <Text style={{ flex: 7, textAlign: "start", paddingLeft: 7 }}>
-                  {calculatePercentage(Number(dataHeader.expense_advance), totalEstimateValue > 0 ? totalEstimateValue : Number(dataHeader.product_total_estimate_sale))}
+                  {calculatePercentage(effectiveAdvanceExpense, totalEstimateValue > 0 ? totalEstimateValue : Number(dataHeader.product_total_estimate_sale))}
                 </Text>
               </View>
             </View>
