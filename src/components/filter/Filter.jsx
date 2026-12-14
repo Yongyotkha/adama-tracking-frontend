@@ -87,7 +87,18 @@ const Filter = ({ onSearch, onClear, onChange, filters, onValueChange, values })
                     optionFilterProp="label"
                     filterOption={(input, option) => {
                       const label = (option?.label ?? "").toString().toLowerCase();
-                      return label.includes((input ?? "").toLowerCase());
+                      const query = (input ?? "").toString().toLowerCase().trim();
+                      if (!query) return true;
+                      if (label.includes(query)) return true;
+
+                      const search = (option?.search ?? "").toString().toLowerCase();
+                      if (!search) return false;
+                      if (search.includes(query)) return true;
+
+                      const queryDigits = query.replace(/\D/g, "");
+                      const compactQuery = query.replace(/[\s\-().+]/g, "");
+                      if (queryDigits.length < 4 || queryDigits !== compactQuery) return false;
+                      return search.replace(/\D/g, "").includes(queryDigits);
                     }}
                     disabled={filter.disabled || false}
                   >
@@ -101,7 +112,12 @@ const Filter = ({ onSearch, onClear, onChange, filters, onValueChange, values })
                       const label = option.name ?? String(option.id ?? "");
 
                       return (
-                        <Option key={idx} value={value} label={label}>
+                        <Option
+                          key={idx}
+                          value={value}
+                          label={label}
+                          search={option.search || undefined}
+                        >
                           {label}
                         </Option>
                       );

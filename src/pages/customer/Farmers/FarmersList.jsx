@@ -15,6 +15,19 @@ import { loadListPageState, saveListPageState } from "../../../utils/listPageSta
 
 const PAGE_STATE_KEY = "customer-farmers-list";
 
+function farmerPhoneSearchText(item) {
+  const phones = [
+    item?.farmer_contact_phone_number,
+    item?.mobile_phone,
+    item?.contact_number,
+    item?.phone,
+  ]
+    .map((value) => (value == null ? "" : String(value).trim()))
+    .filter((value) => value && value !== "-");
+
+  return [...new Set(phones)].join(" ");
+}
+
 export default function FarmerList() {
   const persistedState = loadListPageState(PAGE_STATE_KEY, {});
   const [loading, setLoading] = useState(false);
@@ -72,6 +85,7 @@ export default function FarmerList() {
           (farmerRes?.data || []).map((item) => ({
             id: item.farmer_id,
             name: item.farmer_name || item.farmer_id,
+            search: farmerPhoneSearchText(item),
           }))
         );
 
@@ -137,6 +151,7 @@ export default function FarmerList() {
       dealer_id: dealer || "",
       sub_dealer_id: shop || "",
       farmer_id: farmer || "",
+      mobile_phone: String(filters.mobile_phone || "").trim(),
       target_group_id: filters.target_group_id || "", // ✅ NEW
       page_length: current,
       page_size: pageSize,
@@ -212,6 +227,7 @@ export default function FarmerList() {
     { key: "dealers", type: "select", label: "Dealer", placeholder: "All", options: dealerList, moderef: true },
     { key: "shop", type: "select", label: "Sub Dealer", placeholder: "All", options: subDealerList },
     { key: "farmers", type: "select", label: "Farmer", placeholder: "All", options: farmList, moderef: true },
+    { key: "mobile_phone", type: "text", label: "Contact Number", placeholder: "Enter phone number" },
     {
       key: "target_group_id", // ✅ NEW
       type: "select",
