@@ -380,7 +380,16 @@ export default function CreateActivity() {
   const SaleOptions = saleList.map((sale) => ({ id: sale.id, name: sale.name, selected: false }));
 
   // const baseFieldDisabled = isViewMode || isApproveMode || (!isCreate && !canEdit);
-  const baseFieldDisabled = isViewMode || isApproveMode || (!isCreate && !canEdit) || isRefLocked;
+  const advanceStatusText = `${activityDetail?.transaction_status_code || ""} ${activityDetail?.transaction_status_name || ""}`.toLowerCase();
+  const saleAdvanceLocked =
+    pageCode === "expense_advance" &&
+    isAutoSelectMySale &&
+    Boolean(documentNumber) &&
+    advanceStatusText.trim() !== "" &&
+    !advanceStatusText.includes("draft") &&
+    !advanceStatusText.includes("reject");
+
+  const baseFieldDisabled = isViewMode || isApproveMode || (!isCreate && !canEdit) || isRefLocked || saleAdvanceLocked;
   const selectedDealerId =
     pageCode === "activity_transaction"
       ? activityDetail.dealer_id
@@ -1952,11 +1961,11 @@ export default function CreateActivity() {
           <ActionButton mode="saveDraft" text="Convert to Clearing" onClick={() => handleSave("convert_clearing")} />
         )}
 
-        {(activityDetail?.permission?.btn_draft || mode === "create") && (
+        {(activityDetail?.permission?.btn_draft || mode === "create") && !saleAdvanceLocked && (
           <ActionButton mode="saveDraft" text="Draft" onClick={() => handleSave("draft")} />
         )}
 
-        {(activityDetail?.permission?.btn_save || mode === "create") && mode !== "view" && (
+        {(activityDetail?.permission?.btn_save || mode === "create") && mode !== "view" && !saleAdvanceLocked && (
           <ActionButton mode="save" text="Save" onClick={() => handleSave("save")} />
         )}
 

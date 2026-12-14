@@ -222,8 +222,20 @@ export default function AdvanceExpense() {
     });
   };
 
+  const saleCanEditAdvance = (row) => {
+    if (!saleAutoRoles.includes(Number(userInfo?.role_id))) return true;
+    const statusText = `${row?.transaction_status_code || ""} ${row?.transaction_status_name || ""}`.toLowerCase();
+    return statusText.includes("draft") || statusText.includes("reject");
+  };
+
   const buildActionMenuItems = (row) => {
-    return (row.action || []).map((actionItem, actionIndex) => {
+    const actions = (row.action || []).filter((actionItem) => {
+      const rawMode = String(actionItem.action || "").toLowerCase().trim();
+      if (rawMode !== "edit") return true;
+      return saleCanEditAdvance(row);
+    });
+
+    return actions.map((actionItem, actionIndex) => {
       const rawMode = String(actionItem.action || "").toLowerCase().trim();
 
       let itemMode = rawMode;
