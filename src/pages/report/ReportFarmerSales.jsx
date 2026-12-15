@@ -43,7 +43,7 @@ const farmerGroups = [
 const empty = [0, 0, 0];
 
 const productRows = [
-  { key: 1, product_name: "Apropo", pack_size: "0.5 lt x 20", total: [100, 100, 100000], kan: [40, 40, 40000], than: [60, 60, 60000], tommy: empty, nada: [20, 20, 20000], thanaset: empty, wan: [10, 10, 10000], kanok: empty },
+  { key: 1, product_name: "Apropo", pack_size: "0.5 lt x 20", total: [100, 100, 1250000], kan: [40, 40, 1000000], than: [60, 60, 60000], tommy: empty, nada: [20, 20, 20000], thanaset: empty, wan: [10, 10, 10000], kanok: empty },
   { key: 2, product_name: "Atranez 90 WG", pack_size: "0.9 kg x 20", total: empty, kan: empty, than: empty, tommy: empty, nada: empty, thanaset: empty, wan: empty, kanok: empty },
   { key: 3, product_name: "Custodia 320 SC", pack_size: "40 x 0.25 Lt", total: empty, kan: empty, than: empty, tommy: empty, nada: empty, thanaset: [15, 15, 15000], wan: empty, kanok: empty },
   { key: 4, product_name: "Fiesta 100 EC", pack_size: "0.25 Lt x 24", total: [100, 100, 100000], kan: empty, than: empty, tommy: [70, 70, 70000], nada: empty, thanaset: empty, wan: empty, kanok: [30, 30, 30000] },
@@ -214,15 +214,24 @@ export default function ReportFarmerSales() {
         </Form>
       </BoxPrimary>
 
-      <BoxPrimary className="overflow-x-auto">
-        <table className="w-full min-w-[1680px] border-collapse text-sm">
+      <BoxPrimary>
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[3400px] border-separate text-sm" style={{ borderSpacing: 0 }}>
+          <colgroup>
+            <col style={{ width: 180 }} />
+            <col style={{ width: 120 }} />
+            {farmerGroups.flatMap((group) =>
+              METRICS.map((metric) => <col key={`${group.key}-${metric.key}`} style={{ width: 128 }} />)
+            )}
+          </colgroup>
           <thead>
             <tr className="text-white">
-              <th className="sticky left-0 z-10 bg-[#00783F] px-3 py-2 text-left font-semibold" colSpan={2}>Farmer</th>
+              <th className="sticky left-0 z-20 w-[180px] min-w-[180px] bg-[#00783F] px-3 py-2 text-left font-semibold">Farmer</th>
+              <th className="sticky left-[180px] z-20 w-[120px] min-w-[120px] bg-[#00783F] px-3 py-2 shadow-[4px_0_6px_-4px_rgba(0,0,0,0.45)]">&nbsp;</th>
               {farmerGroups.map((group, index) => (
                 <th
                   key={group.key}
-                  className="px-2 py-2 text-center font-semibold"
+                  className="border-l border-white/40 px-2 py-2 text-center font-semibold"
                   style={{ backgroundColor: groupColor(index + 1) }}
                   colSpan={3}
                 >
@@ -231,29 +240,31 @@ export default function ReportFarmerSales() {
               ))}
             </tr>
             <tr className="bg-[#CBC5C3] text-black">
-              <td className="sticky left-0 z-10 bg-[#CBC5C3] px-3 py-2 font-semibold" colSpan={2}>Sub Dealer</td>
+              <td className="sticky left-0 z-20 w-[180px] min-w-[180px] bg-[#CBC5C3] px-3 py-2 font-semibold">Sub Dealer</td>
+              <td className="sticky left-[180px] z-20 w-[120px] min-w-[120px] bg-[#CBC5C3] shadow-[4px_0_6px_-4px_rgba(0,0,0,0.45)]">&nbsp;</td>
               {farmerGroups.map((group) => (
-                <td key={group.key} className="px-3 py-2 text-center font-semibold" colSpan={3}>
+                <td key={group.key} className="border-l border-black/10 px-3 py-2 text-center font-semibold" colSpan={3}>
                   {group.subDealer}
                 </td>
               ))}
             </tr>
             <tr className="bg-white">
-              <td className="sticky left-0 z-10 bg-white px-3 py-2 font-semibold text-[#00783F]" colSpan={2}>Actual (Baht)</td>
+              <td className="sticky left-0 z-20 w-[180px] min-w-[180px] bg-white px-3 py-2 font-semibold text-[#00783F]">Actual (Baht)</td>
+              <td className="sticky left-[180px] z-20 w-[120px] min-w-[120px] bg-white shadow-[4px_0_6px_-4px_rgba(0,0,0,0.35)]">&nbsp;</td>
               {groupTotals.map((group) => (
-                <td key={group.key} className="px-3 py-2" colSpan={3}>
+                <td key={group.key} className="border-l border-[#f0eeec] px-3 py-2" colSpan={3}>
                   <NumberBox value={group.baht} />
                 </td>
               ))}
             </tr>
             <tr>
-              <th className="sticky left-0 z-10 w-[180px] min-w-[180px] bg-[#00783F] px-3 py-2 text-center font-semibold text-white">Product Name</th>
-              <th className="sticky left-[180px] z-10 w-[120px] min-w-[120px] bg-[#00783F] px-3 py-2 text-center font-semibold text-white">Pack Size</th>
+              <th className="sticky left-0 z-20 w-[180px] min-w-[180px] bg-[#00783F] px-3 py-2 text-center font-semibold text-white">Product Name</th>
+              <th className="sticky left-[180px] z-20 w-[120px] min-w-[120px] bg-[#00783F] px-3 py-2 text-center font-semibold text-white shadow-[4px_0_6px_-4px_rgba(0,0,0,0.45)]">Pack Size</th>
               {farmerGroups.flatMap((group, index) =>
-                METRICS.map((metric) => (
+                METRICS.map((metric, metricIndex) => (
                   <th
                     key={`${group.key}-${metric.key}`}
-                    className="w-[92px] min-w-[92px] px-1 py-2 text-center text-xs font-semibold text-white"
+                    className={`w-[128px] min-w-[128px] px-1 py-2 text-center text-xs font-semibold text-white ${metricIndex === 0 ? "border-l border-white/40" : ""}`}
                     style={{ backgroundColor: groupColor(index + 1) }}
                   >
                     {metric.label}
@@ -271,12 +282,15 @@ export default function ReportFarmerSales() {
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={row.key} className="border-b border-[#F3F4F6]">
-                  <td className="sticky left-0 z-10 w-[180px] min-w-[180px] bg-white px-3 py-2">{row.product_name}</td>
-                  <td className="sticky left-[180px] z-10 w-[120px] min-w-[120px] bg-white px-3 py-2 text-center">{row.pack_size}</td>
+                <tr key={row.key}>
+                  <td className="sticky left-0 z-10 w-[180px] min-w-[180px] border-b border-[#f3f2f1] bg-white px-3 py-2">{row.product_name}</td>
+                  <td className="sticky left-[180px] z-10 w-[120px] min-w-[120px] border-b border-[#f3f2f1] bg-white px-3 py-2 text-center shadow-[4px_0_6px_-4px_rgba(0,0,0,0.35)]">{row.pack_size}</td>
                   {farmerGroups.flatMap((group) =>
                     (row[group.key] || [0, 0, 0]).map((value, index) => (
-                      <td key={`${row.key}-${group.key}-${index}`} className="px-2 py-2">
+                      <td
+                        key={`${row.key}-${group.key}-${index}`}
+                        className={`overflow-hidden border-b border-[#f3f2f1] px-2 py-2 ${index === 0 ? "border-l border-l-[#f0eeec]" : ""}`}
+                      >
                         <NumberBox value={value} />
                       </td>
                     ))
@@ -285,10 +299,11 @@ export default function ReportFarmerSales() {
               ))
             )}
             <tr className="bg-[#978B87] text-white">
-              <td className="sticky left-0 z-10 bg-[#978B87] px-3 py-3 font-semibold" colSpan={2}>Total (THB)</td>
+              <td className="sticky left-0 z-10 w-[180px] min-w-[180px] bg-[#978B87] px-3 py-3 font-semibold">Total (THB)</td>
+              <td className="sticky left-[180px] z-10 w-[120px] min-w-[120px] bg-[#978B87] shadow-[4px_0_6px_-4px_rgba(0,0,0,0.45)]">&nbsp;</td>
               {groupTotals.flatMap((group) =>
                 group.sums.map((value, index) => (
-                  <td key={`${group.key}-sum-${index}`} className="px-2 py-2">
+                  <td key={`${group.key}-sum-${index}`} className={`px-2 py-2 ${index === 0 ? "border-l border-l-white/30" : ""}`}>
                     <NumberBox value={value} />
                   </td>
                 ))
@@ -296,6 +311,7 @@ export default function ReportFarmerSales() {
             </tr>
           </tbody>
         </table>
+        </div>
       </BoxPrimary>
     </MainLayout>
   );
