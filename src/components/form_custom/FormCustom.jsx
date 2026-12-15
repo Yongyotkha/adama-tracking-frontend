@@ -253,7 +253,16 @@ export default function FormCustom({ fields, form, title, onChange, mode }) {
                 key={index}
               >
                 <Form.Item
-                  label={field.label}
+                  label={
+                    field.labelNote ? (
+                      <span>
+                        {field.label}{" "}
+                        <span className="text-red-500">({field.labelNote})</span>
+                      </span>
+                    ) : (
+                      field.label
+                    )
+                  }
                   name={field.name}
                   rules={[
                     {

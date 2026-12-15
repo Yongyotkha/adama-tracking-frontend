@@ -416,6 +416,7 @@ export default function CreateActivity() {
     },
     {
       label: "Activity Reference",
+      labelNote: pageCode === "expense_clearing" ? "หากไม่มี Advance ไม่ต้อง กรอกช่องนี้" : "",
       name: "document_number_referrent",
       type: pageCode !== "activity_transaction" ? (viewSegment ? "hidden" : "search") : "hidden",
       disabled: baseFieldDisabled,
