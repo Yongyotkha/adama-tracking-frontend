@@ -19,8 +19,11 @@ const fillSolid = (hex) => ({
   fgColor: { argb: `FF${hex.replace("#", "").toUpperCase()}` },
 });
 
+const METRICS = ["Actual (KG)", "Actual (Point)", "Actual (Baht)"];
+
 export default function ExportFarmerSalesExcelButton({
   rows = [],
+  groups = [],
   fileName = "Farmer_Sales_Report",
   text = "Export Excel",
   iconSrc = "/img/icons/excel.png",
@@ -36,52 +39,91 @@ export default function ExportFarmerSalesExcelButton({
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("Farmer Sales");
 
-      const headers = ["Product Name", "Pack Size", "Actual (KG)", "Actual (Point)", "Actual (Baht)"];
-      const header = ws.getRow(1);
-      header.height = 22;
-
-      headers.forEach((title, idx) => {
-        const cell = header.getCell(idx + 1);
-        cell.value = title;
-        cell.fill = fillSolid(GREEN);
-        cell.font = { color: { argb: "FFFFFFFF" }, bold: true };
-        cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+      const columnCount = 2 + groups.length * 3;
+      const paint = (cell, hex, color = "FFFFFFFF", horizontal = "center") => {
+        cell.fill = fillSolid(hex);
+        cell.font = { color: { argb: color }, bold: true };
+        cell.alignment = { vertical: "middle", horizontal, wrapText: true };
         cell.border = borderThin;
-        ws.getColumn(idx + 1).width = idx === 0 ? 26 : 18;
+      };
+
+      const farmerRow = ws.getRow(1);
+      farmerRow.getCell(1).value = "Farmer";
+      ws.mergeCells(1, 1, 1, 2);
+      paint(farmerRow.getCell(1), GREEN, "FFFFFFFF", "left");
+      groups.forEach((group, index) => {
+        const start = 3 + index * 3;
+        farmerRow.getCell(start).value = group.name;
+        ws.mergeCells(1, start, 1, start + 2);
+        paint(farmerRow.getCell(start), GREEN);
       });
 
-      rows.forEach((row, idx) => {
-        const r = ws.getRow(idx + 2);
-        r.getCell(1).value = row.product_name || "-";
-        r.getCell(2).value = row.pack_size || "-";
-        r.getCell(3).value = Number(row.actual_kg) || 0;
-        r.getCell(4).value = Number(row.actual_point) || 0;
-        r.getCell(5).value = Number(row.actual_bath) || 0;
+      const subRow = ws.getRow(2);
+      subRow.getCell(1).value = "Sub Dealer";
+      ws.mergeCells(2, 1, 2, 2);
+      paint(subRow.getCell(1), "FFFFFF", "FF00783F", "left");
+      groups.forEach((group, index) => {
+        const start = 3 + index * 3;
+        subRow.getCell(start).value = group.subDealer;
+        ws.mergeCells(2, start, 2, start + 2);
+        paint(subRow.getCell(start), "FFFFFF", "FF374151");
+      });
 
-        r.eachCell((cell, colNumber) => {
-          cell.border = borderThin;
-          cell.alignment = {
-            vertical: "middle",
-            horizontal: colNumber === 1 || colNumber === 2 ? "left" : "right",
-          };
+      const bahtRow = ws.getRow(3);
+      groups.forEach((group, index) => {
+        const start = 3 + index * 3;
+        const baht = rows.reduce((sum, row) => sum + (Number(row[group.key]?.[2]) || 0), 0);
+        bahtRow.getCell(start).value = `Actual (Baht) ${baht}`;
+        ws.mergeCells(3, start, 3, start + 2);
+        paint(bahtRow.getCell(start), "FFFFFF", "FF00783F");
+      });
+
+      const header = ws.getRow(4);
+      header.height = 22;
+      ["Product Name", "Pack Size"].forEach((title, idx) => {
+        const cell = header.getCell(idx + 1);
+        cell.value = title;
+        paint(cell, GREEN);
+        ws.getColumn(idx + 1).width = idx === 0 ? 26 : 18;
+      });
+      groups.forEach((group, groupIndex) => {
+        METRICS.forEach((title, metricIndex) => {
+          const col = 3 + groupIndex * 3 + metricIndex;
+          const cell = header.getCell(col);
+          cell.value = title;
+          paint(cell, GREEN);
+          ws.getColumn(col).width = 16;
         });
       });
 
-      const totalRow = ws.getRow(rows.length + 2);
-      totalRow.getCell(1).value = "Total";
-      totalRow.getCell(1).fill = fillSolid(TOTAL_ROW);
-      totalRow.getCell(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-      totalRow.getCell(1).alignment = { vertical: "middle", horizontal: "left" };
-      totalRow.getCell(1).border = borderThin;
+      rows.forEach((row, idx) => {
+        const r = ws.getRow(idx + 5);
+        r.getCell(1).value = row.product_name || "-";
+        r.getCell(2).value = row.pack_size || "-";
+        groups.forEach((group, groupIndex) => {
+          const values = row[group.key] || [0, 0, 0];
+          values.forEach((value, metricIndex) => {
+            r.getCell(3 + groupIndex * 3 + metricIndex).value = Number(value) || 0;
+          });
+        });
+        for (let col = 1; col <= columnCount; col += 1) {
+          const cell = r.getCell(col);
+          cell.border = borderThin;
+          cell.alignment = { vertical: "middle", horizontal: col <= 2 ? "left" : "right" };
+        }
+      });
 
-      [3, 4, 5].forEach((col, index) => {
-        const sum = rows.reduce((acc, row) => acc + (Number(row[["actual_kg", "actual_point", "actual_bath"][index]]) || 0), 0);
-        const cell = totalRow.getCell(col);
-        cell.value = sum;
-        cell.fill = fillSolid(TOTAL_ROW);
-        cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-        cell.alignment = { vertical: "middle", horizontal: "right" };
-        cell.border = borderThin;
+      const totalRow = ws.getRow(rows.length + 5);
+      totalRow.getCell(1).value = "Total (THB)";
+      ws.mergeCells(rows.length + 5, 1, rows.length + 5, 2);
+      paint(totalRow.getCell(1), TOTAL_ROW, "FFFFFFFF", "left");
+      groups.forEach((group, groupIndex) => {
+        [0, 1, 2].forEach((metricIndex) => {
+          const sum = rows.reduce((acc, row) => acc + (Number(row[group.key]?.[metricIndex]) || 0), 0);
+          const cell = totalRow.getCell(3 + groupIndex * 3 + metricIndex);
+          cell.value = sum;
+          paint(cell, TOTAL_ROW);
+        });
       });
 
       ws.views = [{ state: "frozen", xSplit: 0, ySplit: 1 }];
