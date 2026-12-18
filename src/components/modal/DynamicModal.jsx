@@ -40,6 +40,7 @@ const DynamicModal = ({
 
   const rowSelection = {
     selectedRowKeys,
+    preserveSelectedRowKeys: true,
     onChange: (selectedKeys) => {
       setSelectedRowKeys(selectedKeys);
     },
